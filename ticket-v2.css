@@ -1,0 +1,389 @@
+/* Билет Вариант 2 «Зимняя открытка» (JUL-DES-001 Polish + JUL-003) */
+.printer-v2 {
+  background: linear-gradient(180deg, #31423e 0%, #1d2825 100%);
+  border: 1.5px solid #141d1b;
+  border-radius: 18px;
+  padding: 14px 16px 12px;
+  box-shadow: 0 12px 26px rgba(40, 40, 34, 0.16);
+}
+
+.printer-v2-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  color: #e2bc9b;
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: 13px;
+}
+
+.printer-v2-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e2bc9b;
+  box-shadow: 0 0 8px rgba(226, 188, 155, 0.8);
+}
+
+.printer-v2-slot {
+  height: 14px;
+  border-radius: 999px;
+  background: #101715;
+  border: 1px solid rgba(226, 188, 155, 0.25);
+}
+
+.ticket-v2-paper {
+  margin: 0;
+  width: 100%;
+  background: #fcf7ee;
+  border: 1.5px solid #a89c87;
+  border-radius: 0 0 16px 16px;
+  padding: 10px;
+  box-shadow: 0 14px 32px rgba(40, 40, 34, 0.14);
+}
+
+.ticket-v2-inner {
+  border: 1px solid #cfc3b1;
+  border-radius: 10px;
+  padding: 16px 14px 14px;
+}
+
+.ticket-v2-edition {
+  margin: 0 0 10px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #813d40;
+  white-space: nowrap;
+}
+
+.ticket-v2-arch {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto 12px;
+}
+
+.ticket-v2-title {
+  margin: 0;
+  text-align: center;
+  font-family: Georgia, serif;
+  font-size: 30px;
+  line-height: 1.1;
+  color: #282822;
+}
+
+.ticket-v2-title em {
+  color: #813d40;
+  font-style: italic;
+}
+
+.ticket-v2-subtitle {
+  margin: 4px 0 12px;
+  text-align: center;
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: 13px;
+  color: #655c4e;
+}
+
+.ticket-v2-flourish {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  color: #813d40;
+  opacity: 0.6;
+  font-size: 12px;
+}
+
+.ticket-v2-flourish::before,
+.ticket-v2-flourish::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #cfc3b1;
+}
+
+.ticket-v2-schedule {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #f4ece0;
+  border: 1px solid #cfc3b1;
+  border-radius: 10px;
+  padding: 10px 8px;
+  margin-bottom: 14px;
+}
+
+.ticket-v2-schedule > div {
+  text-align: center;
+  padding: 0 6px;
+}
+
+.ticket-v2-schedule > div + div {
+  border-left: 1px solid #cfc3b1;
+}
+
+.ticket-v2-schedule span {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: #655c4e;
+  margin-bottom: 3px;
+}
+
+.ticket-v2-schedule strong {
+  display: block;
+  font-family: Georgia, serif;
+  font-size: 14px;
+  color: #282822;
+  word-break: break-word;
+}
+
+.ticket-v2-rows {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.ticket-v2-row dt {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #655c4e;
+  margin-bottom: 2px;
+}
+
+.ticket-v2-row dd {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #282822;
+  white-space: pre-line;
+  word-break: break-word;
+}
+
+.ticket-v2-row[data-reward-row] dd {
+  color: #813d40;
+  font-weight: 600;
+}
+
+.ticket-v2-perf {
+  margin: 16px -4px 14px;
+  border-top: 2px dashed rgba(129, 61, 64, 0.42);
+}
+
+.ticket-v2-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ticket-v2-seal {
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #fff8ee 0%, #ebd5be 100%);
+  border: 1.5px solid #813d40;
+  box-shadow: inset 0 0 0 3px #fcf7ee, inset 0 0 0 4px #c9a176;
+  display: grid;
+  place-items: center;
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: 20px;
+  color: #813d40;
+}
+
+.ticket-v2-quote {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: #813d40;
+}
+
+.ticket-v2-sign {
+  margin: 6px 0 0;
+  text-align: right;
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: 14px;
+  color: #282822;
+}
+
+.ticket-v2-details {
+  margin: 10px 0 0;
+  text-align: center;
+  font-size: 11.5px;
+  color: #655c4e;
+}
+
+.privacy-send-note {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #655c4e;
+  text-align: center;
+}
+
+.mast {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  gap: 4px;
+}
+
+.mast .kicker {
+  grid-column: 2;
+  justify-self: center;
+  text-align: center;
+  white-space: nowrap;
+  font-size: clamp(10px, 2.9vw, 11.5px);
+  letter-spacing: 0.06em;
+}
+
+.mast .numeral {
+  grid-column: 3;
+  justify-self: end;
+  white-space: nowrap;
+}
+
+/* 2. Конверт и штамп (01/09) */
+.mail {
+  left: 50%;
+  transform: translateX(-50%) rotate(0deg);
+}
+
+.postmark {
+  width: 62px;
+  height: 62px;
+  white-space: nowrap;
+}
+
+/* 3. Мини-игра: понятные состояния (02/09) */
+.game-banner {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.game-banner.is-win {
+  background: #e6efe6;
+  border: 1px solid #8ea98e;
+  color: #264526;
+}
+
+.game-banner.is-miss {
+  background: #f5ebe0;
+  border: 1px solid #cfa988;
+  color: #6b362b;
+}
+
+.option.is-muted {
+  opacity: 0.65;
+}
+
+.option.is-miss-choice {
+  border-style: dashed;
+}
+
+.guess-tag.is-win {
+  background: #e6efe6;
+  color: #264526;
+  border-color: #8ea98e;
+}
+
+.guess-tag.is-truth {
+  background: #f3ebe2;
+  color: #655c4e;
+}
+
+/* 4. Компактная сетка активностей 2x3 (03/09) */
+.grid {
+  gap: 9px;
+}
+
+.activity {
+  min-height: 116px;
+  padding: 9px 10px 10px;
+  justify-content: flex-start;
+  gap: 5px;
+}
+
+.activity-scene {
+  height: 64px;
+}
+
+.activity-title {
+  font-size: 14.5px;
+}
+
+@media (max-width: 360px) {
+  .mast {
+    grid-template-columns: 36px 1fr 40px;
+  }
+  .grid {
+    gap: 8px;
+  }
+  .activity {
+    min-height: 106px;
+    padding: 8px 8px 9px;
+  }
+  .activity-scene {
+    height: 56px;
+  }
+  .activity-title {
+    font-size: 13.5px;
+  }
+}
+
+/* 5. Футляр-принтер и 3 фазы печати (09/09) */
+.printer-scene {
+  --paper-overlap: 10px;
+}
+
+.printer {
+  min-height: 50px;
+  padding: 11px 16px calc(var(--slot-height) + var(--slot-bottom) + 6px);
+}
+
+.printer::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 7px;
+  height: 1px;
+  background: rgba(226, 188, 155, 0.35);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.printer span {
+  white-space: nowrap;
+  font-size: 9px;
+}
+
+.ticket-v2-inner {
+  padding: 18px 14px 14px;
+}
+
+@keyframes print-reveal {
+  from { transform: translateY(calc(-100% + 4px)); }
+  to { transform: translateY(0); }
+}
+
+.rows dt,
+.ticket-v2-row dt {
+  word-break: normal;
+  overflow-wrap: normal;
+}
