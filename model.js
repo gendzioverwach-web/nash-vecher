@@ -1,4 +1,4 @@
-import { invitation as config } from './invitation.js';
+import { invitation as config } from './invitation.js?v=uni-02';
 import { FLOWER_EXCLUSIVE_OPTIONS, FLOWER_ITEMS } from './flowers-art.js';
 
 export const LATER = 'Договоримся позже';
@@ -13,9 +13,23 @@ export const REWARDS = {
 };
 export const localDate = value => new Date(value + 'T12:00:00Z');
 
-const INVITE_STORAGE_KEY = 'date-project-01-yulia:invite-token';
-const GAS_STORAGE_KEY = 'date-project-01-yulia:gas-url';
+const INVITE_STORAGE_KEY = 'nash-vecher:universal:invite-token';
+const GAS_STORAGE_KEY = 'nash-vecher:universal:gas-url';
+const TAG_STORAGE_KEY = 'nash-vecher:universal:invite-tag';
 let mockFailedOnce = false;
+
+export function generateRequestId(now = localNow()) {
+  const mmdd = (now.date || '0000-00-00').slice(5).replace('-', '');
+  let suffix = '';
+  if (globalThis.crypto?.getRandomValues) {
+    const buf = new Uint8Array(4);
+    globalThis.crypto.getRandomValues(buf);
+    suffix = Array.from(buf, b => b.toString(16).padStart(2, '0')).join('').toUpperCase().slice(0, 6);
+  } else {
+    suffix = Math.random().toString(36).slice(2, 8).toUpperCase();
+  }
+  return `NV-${mmdd}-${suffix}`;
+}
 
 export function localNow(now = new Date()) {
   const formatter = new Intl.DateTimeFormat('en-GB', {
@@ -26,15 +40,30 @@ export function localNow(now = new Date()) {
   return { date: parts.year + '-' + parts.month + '-' + parts.day, time: parts.hour + ':' + parts.minute };
 }
 
+function addDaysIso(isoDate, days) {
+  const d = localDate(isoDate);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+export function scheduleWindow(now = localNow()) {
+  const days = Math.max(1, Number(config.schedule.windowDays) || 14);
+  const firstDate = addDaysIso(now.date, 1);
+  const lastDate = addDaysIso(now.date, days);
+  return { today: now.date, firstDate, lastDate };
+}
+
 export function allowedDate(date, now = localNow()) {
-  const { firstDate, lastDate, unavailableDates } = config.schedule;
+  const { unavailableDates = [] } = config.schedule;
+  const { firstDate, lastDate } = scheduleWindow(now);
   return Boolean(date && date >= firstDate && date <= lastDate &&
     date > now.date && !unavailableDates.includes(date));
 }
 
 export function hasAvailableDates(now = localNow()) {
-  const start = localDate(config.schedule.firstDate);
-  const end = localDate(config.schedule.lastDate);
+  const { firstDate, lastDate } = scheduleWindow(now);
+  const start = localDate(firstDate);
+  const end = localDate(lastDate);
   for (let d = new Date(start); d <= end; d.setUTCDate(d.getUTCDate() + 1)) {
     if (allowedDate(d.toISOString().slice(0, 10), now)) return true;
   }
@@ -117,7 +146,6 @@ export function planRows(state) {
       ? DATE_FLEX
       : formatDate(state.date, { day: 'numeric', month: 'long', year: 'numeric' });
   return [
-    ['Получатель', config.guest],
     ['Город', config.city],
     ['Дата', dateDisplay],
     ['Время', !state.time ? '' : state.time === LATER ? LATER : state.time + ' (мск)'],
@@ -168,6 +196,10 @@ export function extractGasUrl() {
   return extractSessionParam('gas', GAS_STORAGE_KEY);
 }
 
+export function extractInviteTag() {
+  return extractSessionParam('tag', TAG_STORAGE_KEY);
+}
+
 async function blobToBase64(blob) {
   const bytes = new Uint8Array(await blob.arrayBuffer());
   let binary = '';
@@ -192,9 +224,10 @@ export function workerPayload(state) {
     }
   }
   const { flowersMode, selectedFlowers, customFlowerText } = flowersPayload(state);
+  const tag = extractInviteTag();
   return {
     submissionId: state.submissionId,
-    recipient: config.guest,
+    recipient: tag ? `Наш вечер · ${tag}` : 'Наш вечер',
     date: state.date,
     time: state.time,
     activities: activities.map(activity => activity.label),

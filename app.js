@@ -1,25 +1,24 @@
-import { invitation as config } from './invitation.js?v=20261218-5';
+import { invitation as config } from './invitation.js?v=uni-02';
 import {
-  DATE_FLEX, FLEXIBLE, LATER, OWN_MOVIE, REWARDS, allowedDate, allowedTime,
-  extractGasUrl, extractInviteToken, flowerLabel, formatDate, hasAvailableDates,
-  isLocalMockEnabled, localDate, localNow, planRows, planText, sendPlan, timeSlots,
-} from './model.js?v=20261218-5';
-import { ticketCopy, ticketData, ticketImage } from './ticket.js?v=20261218-5';
+  DATE_FLEX, LATER, REWARDS, allowedDate, allowedTime,
+  extractGasUrl, extractInviteTag, extractInviteToken, flowerLabel, formatDate,
+  generateRequestId, hasAvailableDates, isLocalMockEnabled, localDate, localNow,
+  planRows, planText, scheduleWindow, sendPlan, timeSlots,
+} from './model.js?v=uni-02';
+import { ticketCopy, ticketData, ticketImage } from './ticket.js?v=uni-02';
 import { activityArt, reducedMotion, watchActivities } from './activities.js';
 import { FLOWER_EXCLUSIVE_OPTIONS, FLOWER_ITEMS, renderFlowerArt } from './flowers-art.js';
 
 document.title = config.meta.title;
 extractInviteToken();
 extractGasUrl();
+extractInviteTag();
 
 const TOTAL_SCREENS = 9;
 const root = document.querySelector('#app');
-const storageKey = 'date-project-01-yulia:' + config.guest + ':' + config.schedule.firstDate;
+const storageKey = 'nash-vecher:universal:v1';
 
-const makeSubmissionId = () => {
-  if (globalThis.crypto?.randomUUID) return 'sub_' + globalThis.crypto.randomUUID().replace(/-/g, '').slice(0, 20);
-  return 'sub_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
-};
+const makeSubmissionId = () => generateRequestId();
 
 const freshState = () => ({
   screen: 1,
@@ -99,7 +98,7 @@ function envelopeMarkup() {
     <div aria-hidden="true" class="mail">
       <div class="envelope-back"></div>
       <div class="letter-sheet">
-        <small>ДЛЯ ${escape(config.recipientGenitive)}</small>
+        <small>ДЛЯ ТЕБЯ</small>
         <em>${escape(config.envelopeNote)}</em>
         <i></i><i></i>
       </div>
@@ -198,8 +197,9 @@ function renderCalendar() {
     </div>`;
   }
 
-  const first = localDate(config.schedule.firstDate);
-  const last = localDate(config.schedule.lastDate);
+  const { firstDate, lastDate } = scheduleWindow(now);
+  const first = localDate(firstDate);
+  const last = localDate(lastDate);
   const month = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), 1, 12));
 
   let html = `<div class="cal-legend" aria-hidden="true">
@@ -286,13 +286,13 @@ function screenView(screenId) {
       return [
         'Наш план',
         `<p class="kicker eyebrow">${escape(config.meta.eyebrow)}</p>` +
-          title(escape(config.guest) + ',', 'у меня есть план.') +
+          title('У меня есть', 'план на вечер.') +
           envelopeMarkup() +
           `<button type="button" class="control secondary opening-cta" data-action="open-letter" id="open-letter-btn"${state.opened ? ' hidden' : ''}>Открой письмо</button>` +
           `<button type="button" class="control quiet" data-action="skip-letter" id="skip-letter-btn"${state.opened ? ' hidden' : ''}>Пропустить анимацию</button>` +
           `<section id="letter" class="letter-message" tabindex="-1"${state.opened ? '' : ' hidden'}>
             <small>Для тебя</small>
-            <p>${escape(config.intro)}</p>
+            <p style="white-space:pre-line">${escape(config.intro)}</p>
             <div class="signature">${escape(config.author)}</div>
           </section>`,
         `<div id="motion-actions" style="display:grid;gap:6px"${state.opened ? '' : ' hidden'}>
@@ -396,7 +396,7 @@ function screenView(screenId) {
       const hasAvail = hasAvailableDates();
       return [
         'Когда удобно?',
-        title('Найдем', 'свой день.') +
+        title('Выбери', 'удобный день.') +
           `<p class="lead">Выбери любой удобный день — прошедшие даты и сегодня закрыты (МСК).</p>` +
           renderCalendar() +
           (hasAvail ? `<div class="readback">${rowsMarkup([['Выбрано', state.date ? formatDate(state.date, { weekday: 'short', day: 'numeric', month: 'long' }) : 'Пока не выбрано']])}</div>` : '') +
@@ -504,7 +504,7 @@ function screenView(screenId) {
       return [
         'Билет на встречу',
         `<div class="printer-scene">
-          <div class="printer" aria-hidden="true"><span>У МЕНЯ ЕСТЬ ПЛАН</span><div class="slot"></div></div>
+          <div class="printer" aria-hidden="true"><span>НАШ ВЕЧЕР</span><div class="slot"></div></div>
           <div class="print-wrap">
             <article class="ticket ticket-v2-paper" aria-label="Билет на встречу"><div class="ticket-v2-inner">
               <p class="ticket-v2-edition">${escape(copy.edition)}</p>
@@ -525,7 +525,7 @@ function screenView(screenId) {
         </div>` +
         (state.mockSent ? `<p class="notice" role="status">Локальный предпросмотр без персональной ссылки: отправка в Telegram имитирована.</p>` : '') +
         messageEl + copyFallback +
-        `<p class="micro">Билет можно сохранить картинкой PNG. Личный ответ про цветы в билет не попадает.</p>`,
+        `<p class="micro">Заявка: ${escape(state.submissionId)}. Билет можно сохранить картинкой PNG. Личный ответ про цветы в билет не попадает.</p>`,
         primary('Скачать билет PNG', 'download') +
           control('Скопировать план', 'copy', 'secondary') +
           (navigator.share ? control('Поделиться', 'share', 'secondary') : '') +

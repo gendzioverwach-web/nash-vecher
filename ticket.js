@@ -1,4 +1,4 @@
-import { invitation as defaultConfig } from './invitation.js';
+import { invitation as defaultConfig } from './invitation.js?v=uni-02';
 
 export function ticketCopy(config = defaultConfig) {
   return {
