@@ -1,10 +1,10 @@
-import { invitation as config } from './invitation.js?v=20261218-4';
+import { invitation as config } from './invitation.js?v=20261218-5';
 import {
   DATE_FLEX, FLEXIBLE, LATER, OWN_MOVIE, REWARDS, allowedDate, allowedTime,
   extractGasUrl, extractInviteToken, flowerLabel, formatDate, hasAvailableDates,
   isLocalMockEnabled, localDate, localNow, planRows, planText, sendPlan, timeSlots,
-} from './model.js?v=20261218-4';
-import { ticketCopy, ticketData, ticketImage } from './ticket.js?v=20261218-4';
+} from './model.js?v=20261218-5';
+import { ticketCopy, ticketData, ticketImage } from './ticket.js?v=20261218-5';
 import { activityArt, reducedMotion, watchActivities } from './activities.js';
 import { FLOWER_EXCLUSIVE_OPTIONS, FLOWER_ITEMS, renderFlowerArt } from './flowers-art.js';
 
@@ -28,6 +28,7 @@ const freshState = () => ({
   answer: null,
   selected: [],
   details: {},
+  ideas: {},
   custom: '',
   notes: '',
   movieTitle: '',
@@ -52,7 +53,7 @@ let envelopeTimers = [];
 
 try {
   const saved = JSON.parse(sessionStorage.getItem(storageKey));
-  if (saved) state = { ...state, ...saved };
+  if (saved) state = { ...state, ...saved, ideas: saved.ideas || {} };
 } catch { /* Storage may be disabled in an embedded browser. */ }
 
 function persist() {
@@ -379,16 +380,13 @@ function screenView(screenId) {
         'Детали встречи',
         title('Маленькие', 'уточнения.') +
           config.activities.filter(a => state.selected.includes(a.id) && a.options.length).map(act => {
-            const isCinema = act.id === 'cinema';
-            const optionList = isCinema ? act.options : [...act.options, FLEXIBLE];
-            const choices = optionList.map(det => {
-              const btn = optionBtn(escape(det), 'detail', `${act.id}|${det}`, state.details[act.id] === det);
-              if (!isCinema || det !== OWN_MOVIE) return btn;
-              return btn + (state.details.cinema === OWN_MOVIE
-                ? `<label class="field"><input type="text" maxlength="120" name="movieTitle" aria-label="Название фильма" placeholder="Название фильма" value="${escape(state.movieTitle)}"></label>`
-                : '');
-            }).join('');
-            return `<fieldset><legend class="kicker">${escape(act.label)}</legend><div class="options">${choices}</div></fieldset>`;
+            const choices = act.options.map(det =>
+              optionBtn(escape(det), 'detail', `${act.id}|${det}`, state.details[act.id] === det)
+            ).join('');
+            const ideaVal = state.ideas?.[act.id] || '';
+            const hintHtml = act.hint ? `<p class="micro" style="margin:8px 0 0">${escape(act.hint)}</p>` : '';
+            const ideaHtml = `<label class="field" style="margin-top:10px">Моя идея (необязательно)<input type="text" maxlength="160" data-idea-for="${act.id}" name="idea:${act.id}" placeholder="${escape(act.ideaPlaceholder || '')}" value="${escape(ideaVal)}"></label>`;
+            return `<fieldset><legend class="kicker">${escape(act.label)}</legend><div class="options">${choices}</div>${hintHtml}${ideaHtml}</fieldset>`;
           }).join('') +
           `<label class="field">Может, есть что-то, чего особенно хочется?<textarea name="notes" maxlength="300" placeholder="Любые пожелания или любимые места">${escape(state.notes)}</textarea></label>`,
         primary('К выбору даты') + control('Пропустить уточнения', 'skip-details', 'secondary') + backBtn() + endBtn(),
@@ -407,7 +405,11 @@ function screenView(screenId) {
       ];
     }
 
-    case 6:
+    case 6: {
+      const timeHints = config.activities
+        .filter(a => state.selected.includes(a.id) && a.hint)
+        .map(a => `<p class="micro">${escape(a.label)}: ${escape(a.hint)}</p>`)
+        .join('');
       return [
         'Во сколько?',
         title('Удобное время', 'начала встречи') +
@@ -417,9 +419,10 @@ function screenView(screenId) {
             ? `<p class="lead">Дата не фиксирована — выбери «Договоримся позже».</p>`
             : `<div class="grid">${timeSlots(state.date).map(t => optionBtn(t, 'time', t, state.time === t, allowedTime(state.date, t) ? '' : 'disabled', false)).join('')}</div>`) +
           `<div class="options" style="margin-top:9px">${optionBtn(LATER, 'time', LATER, state.time === LATER)}</div>` +
-          `<p class="micro">${escape(config.schedule.timeNote)}</p>${messageEl}`,
+          `<p class="micro">${escape(config.schedule.timeNote)}</p>${timeHints}${messageEl}`,
         primary('Дальше') + backBtn() + endBtn(),
       ];
+    }
 
     case 7: {
       const flowerSummaryText = flowerLabel(state);
@@ -756,9 +759,13 @@ root.addEventListener('click', event => {
     const sep = value.indexOf('|');
     const actId = value.slice(0, sep);
     const detail = value.slice(sep + 1);
-    state.details[actId] = state.details[actId] === detail ? '' : detail;
+    const nextDetail = state.details[actId] === detail ? '' : detail;
+    state.details[actId] = nextDetail;
     persist();
     render(false);
+    if (nextDetail === 'У меня есть фильм' || nextDetail === 'У меня есть своя выставка') {
+      root.querySelector(`[data-idea-for="${actId}"]`)?.focus();
+    }
     return;
   }
   if (action === 'skip-details') {
@@ -855,6 +862,10 @@ root.addEventListener('input', event => {
   if (name === 'flowersText') {
     state.flowersText = value;
     if (value.trim()) state.flowersChoice = '';
+  } else if (name.startsWith('idea:')) {
+    const actId = name.slice(5);
+    state.ideas = state.ideas || {};
+    state.ideas[actId] = value;
   } else if (name in state) {
     state[name] = value;
   }

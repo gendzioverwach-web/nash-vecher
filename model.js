@@ -96,8 +96,10 @@ export function flowerLabel(state) {
 }
 
 function detailLabel(activity, state) {
-  const detail = state.details[activity.id];
-  return detail === OWN_MOVIE && state.movieTitle.trim() ? 'Свой фильм: ' + state.movieTitle.trim() : detail;
+  const detail = state.details?.[activity.id] || '';
+  const idea = (state.ideas?.[activity.id] ?? (activity.id === 'cinema' ? state.movieTitle : '') ?? '').trim();
+  if (detail && idea) return `${detail} · ${idea}`;
+  return detail || idea;
 }
 
 export function formatDate(date, options = { day: 'numeric', month: 'long' }) {
@@ -121,8 +123,13 @@ export function planRows(state) {
     ['Время', !state.time ? '' : state.time === LATER ? LATER : state.time + ' (мск)'],
     ['Активности', activities.map(activity => activity.label).join(' · ')],
     ['Свой вариант', state.selected.includes('custom') ? state.custom.trim() : ''],
-    ['Уточнения', activities.filter(activity => state.details[activity.id])
-      .map(activity => activity.label + ' — ' + detailLabel(activity, state)).join('\n')],
+    ['Уточнения', activities.filter(activity => activity.id !== 'custom')
+      .map(activity => {
+        const text = detailLabel(activity, state);
+        return text ? activity.label + ' — ' + text : '';
+      })
+      .filter(Boolean)
+      .join('\n')],
     ['Пожелания', state.notes.trim()],
     ['Награда', rewardLabel(state)],
   ].filter(([, value]) => value);
@@ -178,8 +185,10 @@ export function workerPayload(state) {
     details.push('Свой вариант — ' + state.custom.trim());
   }
   for (const activity of activities) {
-    if (state.details[activity.id]) {
-      details.push(activity.label + ' — ' + detailLabel(activity, state));
+    if (activity.id === 'custom') continue;
+    const text = detailLabel(activity, state);
+    if (text) {
+      details.push(activity.label + ' — ' + text);
     }
   }
   const { flowersMode, selectedFlowers, customFlowerText } = flowersPayload(state);
